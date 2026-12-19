@@ -79,6 +79,14 @@ button{cursor:pointer}
 .scorechip b{font-size:23px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}
 .pbar{height:6px;border-radius:3px;background:rgba(244,241,232,.12);overflow:hidden;margin-bottom:14px}
 .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--daub));transition:width .25s}
+.timer{display:flex;align-items:center;gap:9px;margin:-4px 0 12px}
+.tlab{font-size:10px;font-weight:800;letter-spacing:.16em;color:rgba(244,241,232,.55)}
+.tbar{flex:1;height:8px;border-radius:4px;background:rgba(244,241,232,.12);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),#F08A3C);transition:width .1s linear}
+.tnum{min-width:22px;text-align:right;font-size:17px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.timer.urgent .tbar i{background:#D8352A}
+.timer.urgent .tnum{color:#FF6B5E;animation:tick .5s infinite}
+@keyframes tick{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
 
 .qcard{background:var(--card);color:var(--ink);border-radius:18px;padding:18px 16px 20px;position:relative;overflow:hidden;
   box-shadow:0 24px 44px -26px rgba(0,0,0,.9), inset 0 2px 0 rgba(255,255,255,.45)}
@@ -150,7 +158,7 @@ button{cursor:pointer}
   <div class="intro">
     <p class="eyebrow">逆水寒・江湖問答</p>
     <h1 class="h1">逆水寒<span>台詞王</span></h1>
-    <p class="lede">這些台詞，你認得幾個 BOSS？<br>每一場的題目順序、選項順序都不一樣。</p>
+    <p class="lede">每題只有 5 秒，這些台詞你認得幾個 BOSS？<br>每一場的題目、順序、選項都不一樣。</p>
     <div class="field">
       <label for="nick">你的暱稱</label>
       <input id="nick" maxlength="12" autocomplete="off" enterkeyhint="go">
@@ -158,6 +166,7 @@ button{cursor:pointer}
     <button class="btn-main" id="btnStart">開始挑戰</button>
     <dl class="rules">
       <dt>題數</dt><dd id="ruleCount">每場隨機抽 <b>—</b> 題・四選一</dd>
+      <dt>限時</dt><dd>每題 <b>5 秒</b>，時間到還沒作答就當本題答錯。</dd>
       <dt>防作弊</dt><dd>每位玩家從題庫<b>隨機抽題</b>，<b>題目順序</b>與<b>選項順序</b>也都隨機打亂，鄰座看到的題目與答案位置不會一樣。</dd>
       <dt>法器</dt><dd><b>洩漏天機</b> 整場 1 次，按下直接算本題答對；<b>殊途同歸</b> 整場 2 次，把選項篩成一正一誤二選一，每題限用一次。</dd>
       <dt>提示</dt><dd>每題上方都會標示台詞出自哪位 <b>BOSS</b> 與出處副本。</dd>
@@ -175,6 +184,7 @@ button{cursor:pointer}
     <div class="scorechip"><em>答對</em><b id="qScore">0</b></div>
   </div>
   <div class="pbar"><i id="barFill"></i></div>
+  <div class="timer" id="timer"><span class="tlab">限時</span><div class="tbar"><i id="tFill"></i></div><span class="tnum" id="tSec">5</span></div>
   <div class="qcard">
     <div class="bossrow"><span class="bosstag">BOSS</span><span class="bossname" id="bossName">—</span><span class="dname" id="dName"></span></div>
     <p class="qlabel">請選出正確答案</p>
@@ -205,14 +215,16 @@ button{cursor:pointer}
 </section>
 
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.2.0</button>
+<button class="verchip" id="verChip">v1.3.0</button>
 
 <script src="questions.js"></script>
 <script>
-window.APP_VERSION = '1.2.0';
+window.APP_VERSION = '1.3.0';
 const NICK_KEY = 'nshQuote.nick.v1';
 const ROUND_SIZE = 20;
 const TOOLS_LEFT = { leak: 1, narrow: 2 };
+const TIME_LIMIT = Number(window.NSH_TIME_LIMIT) > 0 ? Number(window.NSH_TIME_LIMIT) : 5;   // 每題限時（秒）
+let timerH = null, timerTick = null, tEnd = 0;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -252,13 +264,14 @@ function startQuiz() {
     items: pool.map(q => {
       const pairs = q.options.map((t, i) => ({ t, ok: i === q.answer }));
       shuffle(pairs);
-      return { boss: q.boss, dungeon: q.dungeon, q: q.q, pairs, shown: [0, 1, 2, 3], picked: -1, narrowed: false, leaked: false };
+      return { boss: q.boss, dungeon: q.dungeon, q: q.q, pairs, shown: [0, 1, 2, 3], picked: -1, done: false, timedOut: false, narrowed: false, leaked: false };
     }),
     i: 0, score: 0, wrong: [], t0: Date.now(),
     leakLeft: TOOLS_LEFT.leak, narrowLeft: TOOLS_LEFT.narrow, leakUsed: 0, narrowUsed: 0
   };
   show('Quiz');
   renderQ();
+  startTimer();
 }
 function renderQ() {
   const it = S.items[S.i], n = S.items.length;
@@ -279,8 +292,10 @@ function renderQ() {
 }
 function pick(pi) {
   const it = S.items[S.i];
-  if (!it || it.picked >= 0) return;
+  if (!it || it.done) return;
+  it.done = true;
   it.picked = pi;
+  stopTimer();
   const good = it.pairs[pi].ok;
   if (good) S.score++; else S.wrong.push(it);
   $$('#opts .opt').forEach(b => {
@@ -301,16 +316,55 @@ function revealNext() {
   nx.classList.remove('hide');
 }
 
+/* ---------- 每題 5 秒倒數 ---------- */
+function stopTimer() {
+  if (timerH) { clearTimeout(timerH); timerH = null; }
+  if (timerTick) { clearInterval(timerTick); timerTick = null; }
+}
+function syncTimer() {
+  const total = TIME_LIMIT * 1000;
+  const left = Math.max(0, tEnd - Date.now());
+  const fill = $('#tFill'), sec = $('#tSec');
+  if (fill) fill.style.width = (left / total * 100).toFixed(1) + '%';
+  if (sec) sec.textContent = String(Math.ceil(left / 1000));
+  const t = $('#timer');
+  if (t) t.classList.toggle('urgent', left / 1000 <= Math.min(2, TIME_LIMIT / 2));
+}
+function startTimer() {
+  stopTimer();
+  tEnd = Date.now() + TIME_LIMIT * 1000;
+  syncTimer();
+  timerTick = setInterval(syncTimer, 100);
+  timerH = setTimeout(timeUp, TIME_LIMIT * 1000);
+}
+function timeUp() {
+  stopTimer();
+  syncTimer();
+  const it = S && S.items[S.i];
+  if (!it || it.done) return;
+  it.done = true; it.timedOut = true;
+  S.wrong.push(it);
+  $$('#opts .opt').forEach(b => {
+    b.disabled = true;
+    if (it.pairs[Number(b.dataset.k)].ok) b.classList.add('ok');
+  });
+  $('#qScore').textContent = S.score;
+  revealNext();
+  updateTools();
+  toast('時間到！本題算答錯');
+}
+
 /* 法器：洩漏天機（整場 1 次，按下本題直接算答對） */
 function useLeak() {
   if (!S) return;
   const it = S.items[S.i];
-  if (!it || it.picked >= 0) return;
+  if (!it || it.done) return;
   if (S.leakLeft <= 0) { toast('洩漏天機已用完'); return; }
   const right = it.pairs.findIndex(p => p.ok);
   S.leakLeft--; S.leakUsed++;
-  it.picked = right; it.leaked = true;
+  it.done = true; it.picked = right; it.leaked = true;
   S.score++;
+  stopTimer();
   $$('#opts .opt').forEach(b => {
     b.disabled = true;
     if (it.pairs[Number(b.dataset.k)].ok) b.classList.add('ok');
@@ -325,7 +379,7 @@ function useLeak() {
 function useNarrow() {
   if (!S) return;
   const it = S.items[S.i];
-  if (!it || it.picked >= 0 || it.narrowed) return;
+  if (!it || it.done || it.narrowed) return;
   if (S.narrowLeft <= 0) { toast('殊途同歸已用完'); return; }
   const right = it.pairs.findIndex(p => p.ok);
   const wrongs = it.pairs.map((p, i) => i).filter(i => i !== right);
@@ -347,7 +401,7 @@ function updateTools() {
     return;
   }
   const it = S.items[S.i];
-  const done = !it || it.picked >= 0;
+  const done = !it || it.done;
   lk.disabled = done || S.leakLeft <= 0;
   nr.disabled = done || S.narrowLeft <= 0 || it.narrowed;
   lk.classList.toggle('used', S.leakLeft <= 0);
@@ -357,10 +411,11 @@ function updateTools() {
 }
 function next() {
   if (S.i >= S.items.length - 1) { finish(); return; }
-  S.i++; renderQ();
+  S.i++; renderQ(); startTimer();
 }
 
 function finish() {
+  stopTimer();
   const n = S.items.length, pct = Math.round(S.score / n * 100);
   const secs = Math.round((Date.now() - S.t0) / 1000);
   const title = pct === 100 ? (S.leakUsed ? '台詞王・借了天機' : '台詞王・一字不差') : pct >= 90 ? '江湖百曉生' : pct >= 75 ? '資深說書人' : pct >= 50 ? '有點印象' : '再回去重聽一次';
@@ -368,7 +423,7 @@ function finish() {
   $('#rScore').textContent = S.score;
   $('#rTotal').textContent = ' / ' + n;
   $('#rTitle').textContent = title;
-  $('#rSub').textContent = `答對 ${S.score} 題、答錯 ${S.wrong.length} 題` + (S.leakUsed || S.narrowUsed ? `・洩漏天機 ${S.leakUsed} 次、殊途同歸 ${S.narrowUsed} 次` : '');
+  $('#rSub').textContent = `答對 ${S.score} 題、答錯 ${S.wrong.length} 題` + (S.leakUsed || S.narrowUsed ? `・洩漏天機 ${S.leakUsed} 次、殊途同歸 ${S.narrowUsed} 次` : '') + (S.items.some(x => x.timedOut) ? `・超時 ${S.items.filter(x => x.timedOut).length} 題` : '');
   $('#rPct').textContent = pct + '%';
   $('#rTime').textContent = secs >= 60 ? Math.floor(secs / 60) + ' 分 ' + (secs % 60) + ' 秒' : secs + ' 秒';
   $('#rWrong').textContent = S.wrong.length;
@@ -399,9 +454,9 @@ function boot() {
   $('#btnNext').onclick = next;
   $('#btnLeak').onclick = useLeak;
   $('#btnNarrow').onclick = useNarrow;
-  $('#btnAgain').onclick = () => { show('Intro'); $('#nick').focus(); };
+  $('#btnAgain').onclick = () => { stopTimer(); show('Intro'); $('#nick').focus(); };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  window.__quote = { bank, startQuiz, pick, next, finish, useLeak, useNarrow, updateTools, get S() { return S; } };
+  window.__quote = { bank, startQuiz, pick, next, finish, useLeak, useNarrow, updateTools, startTimer, stopTimer, timeUp, get S() { return S; }, get tEnd() { return tEnd; }, get timeLimit() { return TIME_LIMIT; } };
 }
 document.addEventListener('DOMContentLoaded', boot);
 
