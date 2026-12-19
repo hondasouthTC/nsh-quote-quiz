@@ -102,6 +102,15 @@ button{cursor:pointer}
 .opt.ng{border-color:#D8352A;background:rgba(216,53,42,.26)}
 .opt.ng .ol{background:#D8352A;color:#fff}
 .opt:disabled{cursor:default}
+.tools{display:flex;gap:10px;margin-top:12px}
+.tool{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:8px 6px;
+  border-radius:14px;border:1.5px solid rgba(242,183,5,.55);background:rgba(242,183,5,.12);color:#fff;
+  font-size:15px;font-weight:800;letter-spacing:.05em;transition:transform .1s, opacity .15s}
+.tool small{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--gold)}
+.tool.narrow{border-color:rgba(120,186,255,.6);background:rgba(63,134,245,.2)}
+.tool.narrow small{color:#A6CEFF}
+.tool:active:not(:disabled){transform:scale(.985)}
+.tool:disabled{cursor:default;opacity:.36}
 .btn-go{width:100%;height:56px;margin-top:14px;border:0;border-radius:var(--r);background:var(--gold);color:#2A1F00;
   font-size:16px;font-weight:800;letter-spacing:.05em;box-shadow:0 10px 22px -12px rgba(242,183,5,.85)}
 .btn-go:active{transform:translateY(1px)}
@@ -148,8 +157,9 @@ button{cursor:pointer}
     </div>
     <button class="btn-main" id="btnStart">開始挑戰</button>
     <dl class="rules">
-      <dt>題數</dt><dd id="ruleCount">共 <b>—</b> 題・四選一</dd>
-      <dt>防作弊</dt><dd>每位玩家的<b>題目順序</b>與<b>選項順序</b>都隨機打亂，鄰座看到的答案位置不會一樣。</dd>
+      <dt>題數</dt><dd id="ruleCount">每場隨機抽 <b>—</b> 題・四選一</dd>
+      <dt>防作弊</dt><dd>每位玩家從題庫<b>隨機抽題</b>，<b>題目順序</b>與<b>選項順序</b>也都隨機打亂，鄰座看到的題目與答案位置不會一樣。</dd>
+      <dt>法器</dt><dd><b>洩漏天機</b> 整場 1 次，按下直接算本題答對；<b>殊途同歸</b> 整場 2 次，把選項篩成一正一誤二選一，每題限用一次。</dd>
       <dt>提示</dt><dd>每題上方都會標示台詞出自哪位 <b>BOSS</b> 與出處副本。</dd>
     </dl>
     <div class="warnbox hide" id="bankWarn"></div>
@@ -171,6 +181,10 @@ button{cursor:pointer}
     <p class="qtext" id="qText"></p>
   </div>
   <div class="opts" id="opts"></div>
+  <div class="tools">
+    <button class="tool" id="btnLeak">洩漏天機<small id="leakLeft">剩 1 次</small></button>
+    <button class="tool narrow" id="btnNarrow">殊途同歸<small id="narrowLeft">剩 2 次</small></button>
+  </div>
   <button class="btn-go hide" id="btnNext">下一題</button>
 </section>
 
@@ -191,12 +205,14 @@ button{cursor:pointer}
 </section>
 
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.1.0</button>
+<button class="verchip" id="verChip">v1.2.0</button>
 
 <script src="questions.js"></script>
 <script>
-window.APP_VERSION = '1.1.0';
+window.APP_VERSION = '1.2.0';
 const NICK_KEY = 'nshQuote.nick.v1';
+const ROUND_SIZE = 20;
+const TOOLS_LEFT = { leak: 1, narrow: 2 };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -230,19 +246,20 @@ function startQuiz() {
   const b = bank();
   if (!b.length) { toast('題庫尚未載入'); return; }
   try { localStorage.setItem(NICK_KEY, nick); } catch (e) {}
+  const pool = shuffle(b.slice()).slice(0, Math.min(ROUND_SIZE, b.length));
   S = {
     nick: nick.slice(0, 12),
-    items: shuffle(b.slice()).map(q => {
+    items: pool.map(q => {
       const pairs = q.options.map((t, i) => ({ t, ok: i === q.answer }));
       shuffle(pairs);
-      return { boss: q.boss, dungeon: q.dungeon, q: q.q, pairs, picked: -1 };
+      return { boss: q.boss, dungeon: q.dungeon, q: q.q, pairs, shown: [0, 1, 2, 3], picked: -1, narrowed: false, leaked: false };
     }),
-    i: 0, score: 0, wrong: [], t0: Date.now()
+    i: 0, score: 0, wrong: [], t0: Date.now(),
+    leakLeft: TOOLS_LEFT.leak, narrowLeft: TOOLS_LEFT.narrow, leakUsed: 0, narrowUsed: 0
   };
   show('Quiz');
   renderQ();
 }
-
 function renderQ() {
   const it = S.items[S.i], n = S.items.length;
   $('#qProg').textContent = `第 ${S.i + 1} / ${n} 題`;
@@ -253,29 +270,91 @@ function renderQ() {
   $('#dName').classList.toggle('hide', !it.dungeon);
   $('#qText').textContent = it.q;
   $('#barFill').style.width = (S.i / n * 100) + '%';
-  $('#opts').innerHTML = it.pairs.map((p, k) =>
-    `<button class="opt" data-k="${k}"><span class="ol">${'ABCD'[k]}</span><span class="ot">${esc(p.t)}</span></button>`).join('');
+  $('#opts').innerHTML = it.shown.map((pi, k) => {
+    const p = it.pairs[pi];
+    return `<button class="opt" data-k="${pi}"><span class="ol">${'ABCD'[k]}</span><span class="ot">${esc(p.t)}</span></button>`;
+  }).join('');
   $('#btnNext').classList.add('hide');
+  updateTools();
 }
-
-function pick(k) {
+function pick(pi) {
   const it = S.items[S.i];
-  if (it.picked >= 0) return;
-  it.picked = k;
-  const good = it.pairs[k].ok;
+  if (!it || it.picked >= 0) return;
+  it.picked = pi;
+  const good = it.pairs[pi].ok;
   if (good) S.score++; else S.wrong.push(it);
-  $$('#opts .opt').forEach((b, j) => {
+  $$('#opts .opt').forEach(b => {
+    const j = Number(b.dataset.k);
     b.disabled = true;
     if (it.pairs[j].ok) b.classList.add('ok');
-    else if (j === k) b.classList.add('ng');
+    else if (j === pi) b.classList.add('ng');
   });
   $('#qScore').textContent = S.score;
+  revealNext();
+  updateTools();
+}
+
+function revealNext() {
   const last = S.i === S.items.length - 1;
   const nx = $('#btnNext');
   nx.textContent = last ? '看成績' : '下一題';
   nx.classList.remove('hide');
 }
 
+/* 法器：洩漏天機（整場 1 次，按下本題直接算答對） */
+function useLeak() {
+  if (!S) return;
+  const it = S.items[S.i];
+  if (!it || it.picked >= 0) return;
+  if (S.leakLeft <= 0) { toast('洩漏天機已用完'); return; }
+  const right = it.pairs.findIndex(p => p.ok);
+  S.leakLeft--; S.leakUsed++;
+  it.picked = right; it.leaked = true;
+  S.score++;
+  $$('#opts .opt').forEach(b => {
+    b.disabled = true;
+    if (it.pairs[Number(b.dataset.k)].ok) b.classList.add('ok');
+  });
+  $('#qScore').textContent = S.score;
+  revealNext();
+  updateTools();
+  toast('洩漏天機：本題直接算答對');
+}
+
+/* 法器：殊途同歸（整場 2 次，每題限用一次）→ 篩成一正一誤二選一 */
+function useNarrow() {
+  if (!S) return;
+  const it = S.items[S.i];
+  if (!it || it.picked >= 0 || it.narrowed) return;
+  if (S.narrowLeft <= 0) { toast('殊途同歸已用完'); return; }
+  const right = it.pairs.findIndex(p => p.ok);
+  const wrongs = it.pairs.map((p, i) => i).filter(i => i !== right);
+  const wrong = wrongs[Math.floor(Math.random() * wrongs.length)];
+  S.narrowLeft--; S.narrowUsed++;
+  it.narrowed = true;
+  it.shown = shuffle([right, wrong]);
+  renderQ();
+  toast('殊途同歸：只留一正一誤，二選一');
+  updateTools();
+}
+
+function updateTools() {
+  const lk = $('#btnLeak'), nr = $('#btnNarrow');
+  if (!S) {
+    lk.disabled = nr.disabled = true;
+    $('#leakLeft').textContent = `剩 ${TOOLS_LEFT.leak} 次`;
+    $('#narrowLeft').textContent = `剩 ${TOOLS_LEFT.narrow} 次`;
+    return;
+  }
+  const it = S.items[S.i];
+  const done = !it || it.picked >= 0;
+  lk.disabled = done || S.leakLeft <= 0;
+  nr.disabled = done || S.narrowLeft <= 0 || it.narrowed;
+  lk.classList.toggle('used', S.leakLeft <= 0);
+  nr.classList.toggle('used', S.narrowLeft <= 0);
+  $('#leakLeft').textContent = S.leakLeft > 0 ? `剩 ${S.leakLeft} 次` : '已用完';
+  $('#narrowLeft').textContent = S.narrowLeft > 0 ? `剩 ${S.narrowLeft} 次` : '已用完';
+}
 function next() {
   if (S.i >= S.items.length - 1) { finish(); return; }
   S.i++; renderQ();
@@ -284,12 +363,12 @@ function next() {
 function finish() {
   const n = S.items.length, pct = Math.round(S.score / n * 100);
   const secs = Math.round((Date.now() - S.t0) / 1000);
-  const title = pct === 100 ? '台詞王・一字不差' : pct >= 90 ? '江湖百曉生' : pct >= 75 ? '資深說書人' : pct >= 50 ? '有點印象' : '再回去重聽一次';
+  const title = pct === 100 ? (S.leakUsed ? '台詞王・借了天機' : '台詞王・一字不差') : pct >= 90 ? '江湖百曉生' : pct >= 75 ? '資深說書人' : pct >= 50 ? '有點印象' : '再回去重聽一次';
   $('#rNick').textContent = S.nick;
   $('#rScore').textContent = S.score;
   $('#rTotal').textContent = ' / ' + n;
   $('#rTitle').textContent = title;
-  $('#rSub').textContent = `答對 ${S.score} 題、答錯 ${S.wrong.length} 題`;
+  $('#rSub').textContent = `答對 ${S.score} 題、答錯 ${S.wrong.length} 題` + (S.leakUsed || S.narrowUsed ? `・洩漏天機 ${S.leakUsed} 次、殊途同歸 ${S.narrowUsed} 次` : '');
   $('#rPct').textContent = pct + '%';
   $('#rTime').textContent = secs >= 60 ? Math.floor(secs / 60) + ' 分 ' + (secs % 60) + ' 秒' : secs + ' 秒';
   $('#rWrong').textContent = S.wrong.length;
@@ -301,15 +380,14 @@ function finish() {
     : '';
   show('Result');
 }
-
 function paintBank() {
   const b = bank();
-  $('#ruleCount').innerHTML = `共 <b>${b.length}</b> 題・四選一`;
+  $('#ruleCount').innerHTML = `每場隨機抽 <b>${Math.min(ROUND_SIZE, b.length || ROUND_SIZE)}</b> 題・四選一`;
   const w = $('#bankWarn');
   if (!b.length) { w.classList.remove('hide'); w.innerHTML = '<b>題庫尚未載入。</b><br>請先把台詞題庫填進 questions.js。'; $('#btnStart').disabled = true; }
   $('#verChip').textContent = 'v' + window.APP_VERSION;
+  updateTools();
 }
-
 function boot() {
   paintBank();
   let last = '';
@@ -319,11 +397,14 @@ function boot() {
   $('#nick').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnStart').click(); });
   $('#opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) pick(Number(b.dataset.k)); });
   $('#btnNext').onclick = next;
+  $('#btnLeak').onclick = useLeak;
+  $('#btnNarrow').onclick = useNarrow;
   $('#btnAgain').onclick = () => { show('Intro'); $('#nick').focus(); };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  window.__quote = { bank, startQuiz, pick, next, finish, get S() { return S; } };
+  window.__quote = { bank, startQuiz, pick, next, finish, useLeak, useNarrow, updateTools, get S() { return S; } };
 }
 document.addEventListener('DOMContentLoaded', boot);
+
 </script>
 </body>
 </html>
