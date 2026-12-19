@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12332E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="逆水寒台詞王">
+<title>逆水寒台詞王</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --felt:#12332E; --felt-hi:#17423B; --felt-lo:#0A2421;
+  --card:#F4F1E8; --card-2:#EBE7DC;
+  --ink:#16221F; --ink-2:#4A5651; --ink-3:#8B948E;
+  --daub:#E8452C; --daub-dk:#B92F1B;
+  --gold:#F2B705; --gold-dk:#C99400;
+  --line:rgba(22,34,31,.14);
+  --r:14px;
+}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:var(--felt-lo);
+  color:var(--card); font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased; font-size:15px; line-height:1.5;
+  min-height:100vh; min-height:100dvh;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
+  position:relative; overflow-x:hidden;
+}
+.bgbase{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(130% 90% at 50% -10%, var(--felt-hi) 0%, var(--felt) 42%, var(--felt-lo) 100%)}
+.bgphoto{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url('bg.jpg');background-size:cover;background-position:center;opacity:.85}
+.bgscrim{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(120% 85% at 50% 8%, rgba(10,36,33,.35) 0%, rgba(10,36,33,.66) 55%, rgba(8,30,28,.88) 100%),
+    linear-gradient(180deg, rgba(10,36,33,.55), rgba(10,36,33,.3) 36%, rgba(8,30,28,.7))}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.screen{position:relative;z-index:2;max-width:430px;margin:0 auto;display:none}
+.screen.on{display:block}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:.26em;color:rgba(244,241,232,.5);margin:0 0 10px}
+.h1{font-size:40px;line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:0 0 12px;color:#fff}
+.h1 span{color:var(--gold)}
+.lede{font-size:14px;line-height:1.75;color:rgba(244,241,232,.75);margin:0}
+
+/* ---------- intro ---------- */
+.intro{padding-top:3vh}
+.field{margin:24px 0 0}
+.field label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.16em;color:rgba(244,241,232,.5);margin-bottom:8px}
+.field input{width:100%;height:58px;border-radius:var(--r);padding:0 16px;font-size:20px;font-weight:700;
+  background:rgba(244,241,232,.07);border:1.5px solid rgba(244,241,232,.18);color:#fff}
+.field input:focus{outline:none;border-color:var(--gold);background:rgba(244,241,232,.11);box-shadow:0 0 0 4px rgba(242,183,5,.14)}
+.btn-main{width:100%;height:58px;margin-top:14px;border:0;border-radius:var(--r);background:var(--daub);color:#fff;
+  font-size:17px;font-weight:800;letter-spacing:.06em;
+  box-shadow:0 10px 24px -12px rgba(232,69,44,.9), inset 0 1px 0 rgba(255,255,255,.22);transition:transform .12s, background .15s}
+.btn-main:active{transform:translateY(1px) scale(.995);background:var(--daub-dk)}
+.btn-main:disabled{opacity:.45}
+.btn-main:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.rules{margin:20px 0 0;padding:14px 16px;border-radius:12px;background:rgba(0,0,0,.34);border:1px solid rgba(244,241,232,.08)}
+.rules dt{font-size:10px;font-weight:800;letter-spacing:.16em;color:rgba(244,241,232,.42);margin:0 0 3px}
+.rules dd{margin:0 0 10px;font-size:13px;color:rgba(244,241,232,.8);line-height:1.65}
+.rules dd:last-child{margin-bottom:0}
+.rules b{color:var(--gold);font-weight:800}
+.warnbox{margin:16px 0 0;padding:13px 15px;border-radius:12px;background:rgba(232,69,44,.16);
+  border:1px solid rgba(232,69,44,.45);font-size:13px;line-height:1.65;color:#FFD2C8}
+.warnbox b{color:#fff}
+
+/* ---------- quiz ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;min-height:52px}
+.topbar .lbl{font-size:10px;font-weight:800;letter-spacing:.18em;color:rgba(244,241,232,.5);display:block;margin-bottom:2px}
+.topbar .big{font-size:18px;font-weight:800;color:#fff}
+.scorechip{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;
+  padding:6px 12px;border-radius:11px;background:rgba(0,0,0,.34);border:1px solid rgba(244,241,232,.14)}
+.scorechip em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.18em;color:rgba(244,241,232,.5)}
+.scorechip b{font-size:23px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}
+.pbar{height:6px;border-radius:3px;background:rgba(244,241,232,.12);overflow:hidden;margin-bottom:14px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--daub));transition:width .25s}
+
+.qcard{background:var(--card);color:var(--ink);border-radius:18px;padding:18px 16px 20px;position:relative;overflow:hidden;
+  box-shadow:0 24px 44px -26px rgba(0,0,0,.9), inset 0 2px 0 rgba(255,255,255,.45)}
+.bossrow{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.bosstag{font-size:10px;font-weight:800;letter-spacing:.18em;padding:4px 9px;border-radius:6px;
+  background:var(--ink);color:var(--gold)}
+.bossname{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:.01em}
+.qlabel{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ink-3);margin:0 0 8px}
+.qtext{font-size:23px;line-height:1.55;font-weight:800;color:var(--ink);margin:0;letter-spacing:-.01em;word-break:break-word}
+
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:12px 14px;border-radius:14px;
+  border:1.5px solid rgba(244,241,232,.2);background:rgba(0,0,0,.3);color:#fff;text-align:left;
+  font-size:19px;font-weight:700;line-height:1.4;transition:transform .1s, background .15s, border-color .15s}
+.opt .ol{flex:none;width:30px;height:30px;border-radius:8px;background:rgba(244,241,232,.12);color:var(--gold);
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+.opt:active{transform:scale(.985)}
+.opt.ok{border-color:#37B26A;background:rgba(55,178,106,.24)}
+.opt.ok .ol{background:#37B26A;color:#062B16}
+.opt.ng{border-color:#D8352A;background:rgba(216,53,42,.26)}
+.opt.ng .ol{background:#D8352A;color:#fff}
+.opt:disabled{cursor:default}
+.btn-go{width:100%;height:56px;margin-top:14px;border:0;border-radius:var(--r);background:var(--gold);color:#2A1F00;
+  font-size:16px;font-weight:800;letter-spacing:.05em;box-shadow:0 10px 22px -12px rgba(242,183,5,.85)}
+.btn-go:active{transform:translateY(1px)}
+.hide{display:none!important}
+
+/* ---------- result ---------- */
+.rcard{background:var(--card);color:var(--ink);border-radius:18px;padding:22px 18px 18px;text-align:center;
+  box-shadow:0 24px 44px -26px rgba(0,0,0,.9)}
+.rnick{font-size:13px;font-weight:800;color:var(--ink-3);letter-spacing:.08em;margin:0 0 6px}
+.rbig{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.rbig small{font-size:22px;color:var(--ink-3);font-weight:800;letter-spacing:0}
+.rtitle{display:inline-block;margin:12px 0 4px;font-size:20px;font-weight:800;color:#fff;background:var(--ink);border-radius:9px;padding:6px 16px}
+.rsub{font-size:12.5px;color:var(--ink-3);font-weight:700;margin:6px 0 0}
+.rstats{display:flex;gap:8px;margin-top:16px;text-align:center}
+.rstats div{flex:1;background:rgba(22,34,31,.06);border-radius:10px;padding:9px 6px}
+.rstats .k{display:block;font-size:9.5px;font-weight:800;letter-spacing:.12em;color:var(--ink-3)}
+.rstats .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.review{margin-top:18px}
+.review h4{font-size:10px;font-weight:800;letter-spacing:.18em;color:rgba(244,241,232,.5);margin:0 0 8px}
+.rv{background:rgba(0,0,0,.32);border:1px solid rgba(244,241,232,.1);border-radius:12px;padding:11px 13px;margin-bottom:8px}
+.rv-b{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--gold);margin-bottom:4px}
+.rv-q{font-size:15px;font-weight:700;line-height:1.5;color:#fff;margin-bottom:5px}
+.rv-a{font-size:13px;font-weight:700;color:#8FE3B0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+  background:rgba(10,25,22,.96);border:1px solid rgba(244,241,232,.14);color:#fff;
+  font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:10px;z-index:70;
+  opacity:0;pointer-events:none;transition:.2s;max-width:86vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.verchip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));
+  background:none;border:0;color:rgba(244,241,232,.26);font-size:9.5px;font-weight:700;letter-spacing:.12em;padding:6px;z-index:5}
+</style>
+</head>
+<body>
+<div class="bgbase"></div><div class="bgphoto"></div><div class="bgscrim"></div>
+
+<section class="screen on" id="scIntro">
+  <div class="intro">
+    <p class="eyebrow">逆水寒・江湖問答</p>
+    <h1 class="h1">逆水寒<span>台詞王</span></h1>
+    <p class="lede">這些台詞，你認得幾個 BOSS？<br>每一場的題目順序、選項順序都不一樣。</p>
+    <div class="field">
+      <label for="nick">你的暱稱</label>
+      <input id="nick" maxlength="12" autocomplete="off" enterkeyhint="go">
+    </div>
+    <button class="btn-main" id="btnStart">開始挑戰</button>
+    <dl class="rules">
+      <dt>題數</dt><dd id="ruleCount">共 <b>—</b> 題・四選一</dd>
+      <dt>防作弊</dt><dd>每位玩家的<b>題目順序</b>與<b>選項順序</b>都隨機打亂，鄰座看到的答案位置不會一樣。</dd>
+      <dt>提示</dt><dd>每題上方都會標示台詞出自哪位 <b>BOSS</b>。</dd>
+    </dl>
+    <div class="warnbox hide" id="bankWarn"></div>
+  </div>
+</section>
+
+<section class="screen" id="scQuiz">
+  <div class="topbar">
+    <div>
+      <span class="lbl" id="qProg">第 1 題</span>
+      <span class="big" id="qNick">—</span>
+    </div>
+    <div class="scorechip"><em>答對</em><b id="qScore">0</b></div>
+  </div>
+  <div class="pbar"><i id="barFill"></i></div>
+  <div class="qcard">
+    <div class="bossrow"><span class="bosstag">BOSS</span><span class="bossname" id="bossName">—</span></div>
+    <p class="qlabel">請選出正確答案</p>
+    <p class="qtext" id="qText"></p>
+  </div>
+  <div class="opts" id="opts"></div>
+  <button class="btn-go hide" id="btnNext">下一題</button>
+</section>
+
+<section class="screen" id="scResult">
+  <div class="rcard">
+    <p class="rnick" id="rNick">—</p>
+    <div class="rbig"><span id="rScore">0</span><small id="rTotal">/ 0</small></div>
+    <div class="rtitle" id="rTitle">—</div>
+    <p class="rsub" id="rSub"></p>
+    <div class="rstats">
+      <div><span class="k">正確率</span><span class="v" id="rPct">0%</span></div>
+      <div><span class="k">用時</span><span class="v" id="rTime">0 秒</span></div>
+      <div><span class="k">答錯</span><span class="v" id="rWrong">0</span></div>
+    </div>
+  </div>
+  <div class="review" id="review"></div>
+  <button class="btn-go" id="btnAgain" style="margin-top:16px">再挑戰一次</button>
+</section>
+
+<div class="toast" id="toast"></div>
+<button class="verchip" id="verChip">v1.0.0</button>
+
+<script src="questions.js"></script>
+<script>
+window.APP_VERSION = '1.0.0';
+const NICK_KEY = 'nshQuote.nick.v1';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* 題庫正規化：容錯幾種寫法 */
+function bank() {
+  const raw = Array.isArray(window.NSH_BANK) ? window.NSH_BANK : [];
+  const out = [];
+  raw.forEach(it => {
+    if (!it) return;
+    const opts = it.options || it.opts || it.choices || [];
+    if (!Array.isArray(opts) || opts.length < 2) return;
+    let ans = typeof it.answer === 'number' ? it.answer : (typeof it.a === 'number' ? it.a : null);
+    if (ans === null && typeof it.answer === 'string') ans = opts.indexOf(it.answer);
+    if (ans === null || ans < 0 || ans >= opts.length) return;
+    const q = it.q || it.question || it.text || '';
+    if (!q) return;
+    out.push({ boss: it.boss || it.BOSS || '—', q: String(q), options: opts.map(String), answer: ans });
+  });
+  return out;
+}
+
+let S = null;
+function show(n) { $$('.screen').forEach(el => el.classList.remove('on')); $('#sc' + n).classList.add('on'); window.scrollTo(0, 0); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2000); }
+
+function startQuiz() {
+  const nick = $('#nick').value.trim();
+  if (!nick) { $('#nick').focus(); toast('先填一個暱稱'); return; }
+  const b = bank();
+  if (!b.length) { toast('題庫尚未載入'); return; }
+  try { localStorage.setItem(NICK_KEY, nick); } catch (e) {}
+  S = {
+    nick: nick.slice(0, 12),
+    items: shuffle(b.slice()).map(q => {
+      const pairs = q.options.map((t, i) => ({ t, ok: i === q.answer }));
+      shuffle(pairs);
+      return { boss: q.boss, q: q.q, pairs, picked: -1 };
+    }),
+    i: 0, score: 0, wrong: [], t0: Date.now()
+  };
+  show('Quiz');
+  renderQ();
+}
+
+function renderQ() {
+  const it = S.items[S.i], n = S.items.length;
+  $('#qProg').textContent = `第 ${S.i + 1} / ${n} 題`;
+  $('#qNick').textContent = S.nick;
+  $('#qScore').textContent = S.score;
+  $('#bossName').textContent = it.boss;
+  $('#qText').textContent = it.q;
+  $('#barFill').style.width = (S.i / n * 100) + '%';
+  $('#opts').innerHTML = it.pairs.map((p, k) =>
+    `<button class="opt" data-k="${k}"><span class="ol">${'ABCD'[k]}</span><span class="ot">${esc(p.t)}</span></button>`).join('');
+  $('#btnNext').classList.add('hide');
+}
+
+function pick(k) {
+  const it = S.items[S.i];
+  if (it.picked >= 0) return;
+  it.picked = k;
+  const good = it.pairs[k].ok;
+  if (good) S.score++; else S.wrong.push(it);
+  $$('#opts .opt').forEach((b, j) => {
+    b.disabled = true;
+    if (it.pairs[j].ok) b.classList.add('ok');
+    else if (j === k) b.classList.add('ng');
+  });
+  $('#qScore').textContent = S.score;
+  const last = S.i === S.items.length - 1;
+  const nx = $('#btnNext');
+  nx.textContent = last ? '看成績' : '下一題';
+  nx.classList.remove('hide');
+}
+
+function next() {
+  if (S.i >= S.items.length - 1) { finish(); return; }
+  S.i++; renderQ();
+}
+
+function finish() {
+  const n = S.items.length, pct = Math.round(S.score / n * 100);
+  const secs = Math.round((Date.now() - S.t0) / 1000);
+  const title = pct === 100 ? '台詞王・一字不差' : pct >= 90 ? '江湖百曉生' : pct >= 75 ? '資深說書人' : pct >= 50 ? '有點印象' : '再回去重聽一次';
+  $('#rNick').textContent = S.nick;
+  $('#rScore').textContent = S.score;
+  $('#rTotal').textContent = ' / ' + n;
+  $('#rTitle').textContent = title;
+  $('#rSub').textContent = `答對 ${S.score} 題、答錯 ${S.wrong.length} 題`;
+  $('#rPct').textContent = pct + '%';
+  $('#rTime').textContent = secs >= 60 ? Math.floor(secs / 60) + ' 分 ' + (secs % 60) + ' 秒' : secs + ' 秒';
+  $('#rWrong').textContent = S.wrong.length;
+  $('#review').innerHTML = S.wrong.length
+    ? '<h4>看一下哪裡錯了</h4>' + S.wrong.map(w => {
+        const right = w.pairs.find(p => p.ok);
+        return `<div class="rv"><div class="rv-b">${esc(w.boss)}</div><div class="rv-q">${esc(w.q)}</div><div class="rv-a">正解：${esc(right ? right.t : '')}</div></div>`;
+      }).join('')
+    : '';
+  show('Result');
+}
+
+function paintBank() {
+  const b = bank();
+  $('#ruleCount').innerHTML = `共 <b>${b.length}</b> 題・四選一`;
+  const w = $('#bankWarn');
+  if (!b.length) { w.classList.remove('hide'); w.innerHTML = '<b>題庫尚未載入。</b><br>請先把台詞題庫填進 questions.js。'; $('#btnStart').disabled = true; }
+  $('#verChip').textContent = 'v' + window.APP_VERSION;
+}
+
+function boot() {
+  paintBank();
+  let last = '';
+  try { last = localStorage.getItem(NICK_KEY) || ''; } catch (e) {}
+  if (last) $('#nick').value = last;
+  $('#btnStart').onclick = startQuiz;
+  $('#nick').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnStart').click(); });
+  $('#opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) pick(Number(b.dataset.k)); });
+  $('#btnNext').onclick = next;
+  $('#btnAgain').onclick = () => { show('Intro'); $('#nick').focus(); };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  window.__quote = { bank, startQuiz, pick, next, finish, get S() { return S; } };
+}
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
