@@ -86,6 +86,7 @@ button{cursor:pointer}
 .bosstag{font-size:10px;font-weight:800;letter-spacing:.18em;padding:4px 9px;border-radius:6px;
   background:var(--ink);color:var(--gold)}
 .bossname{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:.01em}
+.dname{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--ink-3);padding:3px 9px;border-radius:99px;border:1px solid rgba(22,34,31,.16);white-space:nowrap}
 .qlabel{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ink-3);margin:0 0 8px}
 .qtext{font-size:23px;line-height:1.55;font-weight:800;color:var(--ink);margin:0;letter-spacing:-.01em;word-break:break-word}
 
@@ -149,7 +150,7 @@ button{cursor:pointer}
     <dl class="rules">
       <dt>題數</dt><dd id="ruleCount">共 <b>—</b> 題・四選一</dd>
       <dt>防作弊</dt><dd>每位玩家的<b>題目順序</b>與<b>選項順序</b>都隨機打亂，鄰座看到的答案位置不會一樣。</dd>
-      <dt>提示</dt><dd>每題上方都會標示台詞出自哪位 <b>BOSS</b>。</dd>
+      <dt>提示</dt><dd>每題上方都會標示台詞出自哪位 <b>BOSS</b> 與出處副本。</dd>
     </dl>
     <div class="warnbox hide" id="bankWarn"></div>
   </div>
@@ -165,7 +166,7 @@ button{cursor:pointer}
   </div>
   <div class="pbar"><i id="barFill"></i></div>
   <div class="qcard">
-    <div class="bossrow"><span class="bosstag">BOSS</span><span class="bossname" id="bossName">—</span></div>
+    <div class="bossrow"><span class="bosstag">BOSS</span><span class="bossname" id="bossName">—</span><span class="dname" id="dName"></span></div>
     <p class="qlabel">請選出正確答案</p>
     <p class="qtext" id="qText"></p>
   </div>
@@ -190,11 +191,11 @@ button{cursor:pointer}
 </section>
 
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.0.0</button>
+<button class="verchip" id="verChip">v1.1.0</button>
 
 <script src="questions.js"></script>
 <script>
-window.APP_VERSION = '1.0.0';
+window.APP_VERSION = '1.1.0';
 const NICK_KEY = 'nshQuote.nick.v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -214,7 +215,7 @@ function bank() {
     if (ans === null || ans < 0 || ans >= opts.length) return;
     const q = it.q || it.question || it.text || '';
     if (!q) return;
-    out.push({ boss: it.boss || it.BOSS || '—', q: String(q), options: opts.map(String), answer: ans });
+    out.push({ boss: it.boss || it.BOSS || '—', dungeon: it.dungeon || '', q: String(q), options: opts.map(String), answer: ans });
   });
   return out;
 }
@@ -234,7 +235,7 @@ function startQuiz() {
     items: shuffle(b.slice()).map(q => {
       const pairs = q.options.map((t, i) => ({ t, ok: i === q.answer }));
       shuffle(pairs);
-      return { boss: q.boss, q: q.q, pairs, picked: -1 };
+      return { boss: q.boss, dungeon: q.dungeon, q: q.q, pairs, picked: -1 };
     }),
     i: 0, score: 0, wrong: [], t0: Date.now()
   };
@@ -248,6 +249,8 @@ function renderQ() {
   $('#qNick').textContent = S.nick;
   $('#qScore').textContent = S.score;
   $('#bossName').textContent = it.boss;
+  $('#dName').textContent = it.dungeon || '';
+  $('#dName').classList.toggle('hide', !it.dungeon);
   $('#qText').textContent = it.q;
   $('#barFill').style.width = (S.i / n * 100) + '%';
   $('#opts').innerHTML = it.pairs.map((p, k) =>
@@ -293,7 +296,7 @@ function finish() {
   $('#review').innerHTML = S.wrong.length
     ? '<h4>看一下哪裡錯了</h4>' + S.wrong.map(w => {
         const right = w.pairs.find(p => p.ok);
-        return `<div class="rv"><div class="rv-b">${esc(w.boss)}</div><div class="rv-q">${esc(w.q)}</div><div class="rv-a">正解：${esc(right ? right.t : '')}</div></div>`;
+        return `<div class="rv"><div class="rv-b">${esc(w.boss)}${w.dungeon ? '・' + esc(w.dungeon) : ''}</div><div class="rv-q">${esc(w.q)}</div><div class="rv-a">正解：${esc(right ? right.t : '')}</div></div>`;
       }).join('')
     : '';
   show('Result');
