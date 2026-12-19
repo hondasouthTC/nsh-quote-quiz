@@ -190,12 +190,29 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
 @keyframes sway{0%{transform:rotate(-6deg)}100%{transform:rotate(6deg)}}
 .xmas-edge{position:relative;width:100%;height:88px;margin:2px 0 0;z-index:2;pointer-events:none}
 .xmas-edge svg{position:absolute;bottom:0;filter:drop-shadow(0 5px 7px rgba(0,0,0,.42))}
-.xe.tree{left:4px;width:52px;height:72px}
+.xe.tree{left:4px;width:52px;height:72px;pointer-events:auto;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .xe.snowman{left:48px;width:66px;height:80px}
 .xe.gift{left:106px;width:36px;height:36px}
 .xe.reindeer{right:6px;width:78px;height:78px}
 .xe.cane{right:88px;width:24px;height:46px}
 @media (prefers-reduced-motion: reduce){.snow{display:none}.xmas-lights i{animation:none}.baubles i{animation:none}}
+/* ---------- 倒數閘門（沿用賓果版） ---------- */
+.gate{padding-top:2vh;text-align:center}
+.gate .banner{margin-bottom:20px}
+.gateh1{font-size:34px;margin:6px 0 10px}
+.gateh1 span{color:var(--gold)}
+.gate .lede{font-size:13px}
+.gate .eyebrow{text-align:center;margin-bottom:6px}
+.cd{display:flex;gap:8px;margin:22px 0 0;justify-content:center}
+.cdb{flex:1;max-width:88px;background:rgba(0,0,0,.32);border:1px solid rgba(244,241,232,.12);border-radius:13px;padding:13px 4px 10px;position:relative}
+.cdb:after{content:'';position:absolute;top:0;left:22%;right:22%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(242,183,5,.75),transparent)}
+.cdb b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+.cdb span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.18em;color:rgba(244,241,232,.4);margin-top:7px}
+.cd.soon .cdb b{color:var(--gold)}
+.gatetime{margin:20px 0 0;font-size:12.5px;color:rgba(244,241,232,.6);letter-spacing:.02em;display:inline-flex;align-items:center;gap:7px;background:rgba(0,0,0,.26);border:1px solid rgba(244,241,232,.1);border-radius:999px;padding:6px 13px}
+.gatetime i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:block}
+.hint{font-size:11.5px;line-height:1.65;color:rgba(244,241,232,.45);margin:12px 2px 0;text-align:center}
+.hint b{color:rgba(244,241,232,.75);font-weight:700}
 </style>
 </head>
 <body>
@@ -204,7 +221,27 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
 <div class="snow" id="snow" aria-hidden="true"></div>
 <div class="baubles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-<section class="screen on" id="scIntro">
+<!-- ============ 未開放倒數 ============ -->
+<section class="screen" id="scGate">
+  <div class="gate">
+    <img class="banner" src="banner.jpg" alt="劍映梨花">
+    <p class="eyebrow">NOT YET OPEN</p>
+    <h1 class="h1 gateh1">尚未<span>開放</span></h1>
+    <p class="lede">時間到會自動開場，不用重新整理。</p>
+
+    <div class="cd" id="cd">
+      <div class="cdb"><b id="cdD">00</b><span>天</span></div>
+      <div class="cdb"><b id="cdH">00</b><span>時</span></div>
+      <div class="cdb"><b id="cdM">00</b><span>分</span></div>
+      <div class="cdb"><b id="cdS">00</b><span>秒</span></div>
+    </div>
+
+    <p class="gatetime" id="gateTime"><i></i>2026/12/19（六）21:40 開放</p>
+    <p class="hint">倒數依這台裝置的時間計算</p>
+  </div>
+</section>
+
+<section class="screen" id="scIntro">
   <div class="intro">
     <p class="xmas-tag">❄ 聖誕特別場 ❄</p>
     <img class="banner" src="banner.jpg" alt="劍映梨花">
@@ -320,16 +357,18 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
 </div>
 
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.5.0</button>
+<button class="verchip" id="verChip">v1.6.0</button>
 
 <script src="questions.js"></script>
 <script>
-window.APP_VERSION = '1.5.0';
+window.APP_VERSION = '1.6.0';
 const NICK_KEY = 'nshQuote.nick.v1';
 const ROUND_SIZE = 20;
 const TOOLS_LEFT = { leak: 1, narrow: 2 };
 const TIME_LIMIT = Number(window.NSH_TIME_LIMIT) > 0 ? Number(window.NSH_TIME_LIMIT) : 7;   // 每題限時（秒）
 let timerH = null, timerTick = null, tEnd = 0;
+const OPEN_AT = Number(window.NSH_OPEN_AT) > 0 ? Number(window.NSH_OPEN_AT) : Date.parse('2026-12-19T21:40:00+08:00');   // 開放時間（台北時間）
+const EARLY = 'nshQuoteEarlyUnlock';   // 主辦提早入場（只存在本次瀏覽）
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -584,10 +623,76 @@ function makeSnow(){
   box.innerHTML = out.join('');
 }
 
+/* ---------- 倒數閘門 ---------- */
+let gateTimer = null, treeHold = null;
+
+function isOpen() {
+  if (Date.now() >= OPEN_AT) return true;
+  try { return sessionStorage.getItem(EARLY) === '1'; } catch (e) { return false; }
+}
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function paintGate() {
+  const ms = Math.max(0, OPEN_AT - Date.now());
+  const d = Math.floor(ms / 86400000);
+  const h = Math.floor(ms % 86400000 / 3600000);
+  const m = Math.floor(ms % 3600000 / 60000);
+  const sec = Math.floor(ms % 60000 / 1000);
+  const D = $('#cdD'), H = $('#cdH'), M = $('#cdM'), S = $('#cdS');
+  if (D) D.textContent = pad2(d);
+  if (H) H.textContent = pad2(h);
+  if (M) M.textContent = pad2(m);
+  if (S) S.textContent = pad2(sec);
+  const cd = $('#cd');
+  if (cd) cd.classList.toggle('soon', ms <= 3600000);
+  return ms;
+}
+
+function startGate() {
+  show('Gate');
+  stopGate();
+  paintGate();
+  gateTimer = setInterval(() => {
+    const ms = paintGate();
+    if (ms <= 0) {
+      stopGate();
+      toast('活動開始了，歡迎入場');
+      resumeApp();
+    }
+  }, 250);
+}
+function stopGate() { if (gateTimer) { clearInterval(gateTimer); gateTimer = null; } }
+
+/* 後門：長按頁尾左下聖誕樹 3 秒 → 解鎖入場（同賓果版） */
+function bindTreeUnlock() {
+  const t = $('.xe.tree');
+  if (!t) return;
+  const start = e => {
+    if (e && e.type === 'mousedown' && e.button !== 0) return;
+    clearTimeout(treeHold);
+    treeHold = setTimeout(() => {
+      if (Date.now() >= OPEN_AT) return;
+      if (!$('#scGate').classList.contains('on')) return;
+      let on = false;
+      try { on = sessionStorage.getItem(EARLY) === '1'; } catch (err) {}
+      try { if (on) sessionStorage.removeItem(EARLY); else sessionStorage.setItem(EARLY, '1'); } catch (err) {}
+      if (on) { stopGate(); startGate(); toast('已收回，恢復倒數'); }
+      else { stopGate(); toast('已解鎖入場'); resumeApp(); }
+    }, 3000);
+  };
+  const end = () => clearTimeout(treeHold);
+  t.addEventListener('mousedown', start);
+  t.addEventListener('touchstart', start, { passive: true });
+  ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => t.addEventListener(ev, end));
+}
+
+function resumeApp() { stopGate(); paintBank(); show('Intro'); }
+
 function boot() {
   makeLights();
   makeSnow();
-  paintBank();
+  bindTreeUnlock();
   let last = '';
   try { last = localStorage.getItem(NICK_KEY) || ''; } catch (e) {}
   if (last) $('#nick').value = last;
@@ -600,6 +705,7 @@ function boot() {
   $('#btnAgain').onclick = () => { stopTimer(); show('Intro'); $('#nick').focus(); };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.__quote = { bank, startQuiz, pick, next, finish, useLeak, useNarrow, updateTools, startTimer, stopTimer, timeUp, get S() { return S; }, get tEnd() { return tEnd; }, get timeLimit() { return TIME_LIMIT; } };
+  if (!isOpen()) { startGate(); } else { resumeApp(); }
 }
 document.addEventListener('DOMContentLoaded', boot);
 
