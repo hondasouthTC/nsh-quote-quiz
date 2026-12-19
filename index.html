@@ -136,6 +136,12 @@ button{cursor:pointer}
 .rstats div{flex:1;background:rgba(22,34,31,.06);border-radius:10px;padding:9px 6px}
 .rstats .k{display:block;font-size:9.5px;font-weight:800;letter-spacing:.12em;color:var(--ink-3)}
 .rstats .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.tstats{display:flex;gap:8px;margin-top:8px;text-align:center}
+.tstats > div{flex:1;background:rgba(242,183,5,.16);border:1px solid rgba(201,148,0,.38);border-radius:10px;padding:8px 4px}
+.tstats .k{display:block;font-size:9.5px;font-weight:800;letter-spacing:.1em;color:var(--ink-3)}
+.tstats .v{font-size:17px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+.tstats > div.zero{background:rgba(22,34,31,.05);border-color:rgba(22,34,31,.1)}
+.tstats > div.zero .v{color:var(--ink-3)}
 .review{margin-top:18px}
 .review h4{font-size:10px;font-weight:800;letter-spacing:.18em;color:rgba(244,241,232,.5);margin:0 0 8px}
 .rv{background:rgba(0,0,0,.32);border:1px solid rgba(244,241,232,.1);border-radius:12px;padding:11px 13px;margin-bottom:8px}
@@ -255,6 +261,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
       <div><span class="k">用時</span><span class="v" id="rTime">0 秒</span></div>
       <div><span class="k">答錯</span><span class="v" id="rWrong">0</span></div>
     </div>
+    <div class="tstats" id="tStats">
+      <div id="tsLeak"><span class="k">洩漏天機</span><span class="v" id="tLeak">0 次</span></div>
+      <div id="tsNarrow"><span class="k">殊途同歸</span><span class="v" id="tNarrow">0 次</span></div>
+      <div id="tsLate"><span class="k">超時</span><span class="v" id="tLate">0 題</span></div>
+    </div>
   </div>
   <div class="review" id="review"></div>
   <button class="btn-go" id="btnAgain" style="margin-top:16px">再挑戰一次</button>
@@ -309,11 +320,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
 </div>
 
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.4.0</button>
+<button class="verchip" id="verChip">v1.5.0</button>
 
 <script src="questions.js"></script>
 <script>
-window.APP_VERSION = '1.4.0';
+window.APP_VERSION = '1.5.0';
 const NICK_KEY = 'nshQuote.nick.v1';
 const ROUND_SIZE = 20;
 const TOOLS_LEFT = { leak: 1, narrow: 2 };
@@ -517,7 +528,14 @@ function finish() {
   $('#rScore').textContent = S.score;
   $('#rTotal').textContent = ' / ' + n;
   $('#rTitle').textContent = title;
-  $('#rSub').textContent = `答對 ${S.score} 題、答錯 ${S.wrong.length} 題` + (S.leakUsed || S.narrowUsed ? `・洩漏天機 ${S.leakUsed} 次、殊途同歸 ${S.narrowUsed} 次` : '') + (S.items.some(x => x.timedOut) ? `・超時 ${S.items.filter(x => x.timedOut).length} 題` : '');
+  $('#rSub').textContent = `答對 ${S.score} 題、答錯 ${S.wrong.length} 題`;
+  const late = S.items.filter(x => x.timedOut).length;
+  $('#tLeak').textContent = S.leakUsed + ' 次';
+  $('#tNarrow').textContent = S.narrowUsed + ' 次';
+  $('#tLate').textContent = late + ' 題';
+  $('#tsLeak').classList.toggle('zero', S.leakUsed === 0);
+  $('#tsNarrow').classList.toggle('zero', S.narrowUsed === 0);
+  $('#tsLate').classList.toggle('zero', late === 0);
   $('#rPct').textContent = pct + '%';
   $('#rTime').textContent = secs >= 60 ? Math.floor(secs / 60) + ' 分 ' + (secs % 60) + ' 秒' : secs + ' 秒';
   $('#rWrong').textContent = S.wrong.length;
