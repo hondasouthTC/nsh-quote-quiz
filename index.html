@@ -33,11 +33,11 @@ body{
 .bgbase{position:fixed;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(130% 90% at 50% -10%, var(--felt-hi) 0%, var(--felt) 42%, var(--felt-lo) 100%)}
 .bgphoto{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:url('bg.jpg');background-size:cover;background-position:center;opacity:.85}
+  background-image:url('bg.jpg');background-size:cover;background-position:center;opacity:1}
 .bgscrim{position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
-    radial-gradient(120% 85% at 50% 8%, rgba(10,36,33,.35) 0%, rgba(10,36,33,.66) 55%, rgba(8,30,28,.88) 100%),
-    linear-gradient(180deg, rgba(10,36,33,.55), rgba(10,36,33,.3) 36%, rgba(8,30,28,.7))}
+    radial-gradient(120% 85% at 50% 8%, rgba(10,36,33,.20) 0%, rgba(10,36,33,.46) 55%, rgba(8,30,28,.74) 100%),
+    linear-gradient(180deg, rgba(10,36,33,.42), rgba(10,36,33,.14) 36%, rgba(8,30,28,.55))}
 button,input{font-family:inherit}
 button{cursor:pointer}
 .screen{position:relative;z-index:2;max-width:430px;margin:0 auto;display:none}
@@ -149,16 +149,62 @@ button{cursor:pointer}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .verchip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));
   background:none;border:0;color:rgba(244,241,232,.26);font-size:9.5px;font-weight:700;letter-spacing:.12em;padding:6px;z-index:5}
+/* ---------- 聖誕風格（沿用賓果版） ---------- */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
+  background-image:radial-gradient(rgba(255,255,255,.045) .8px,transparent .8px);background-size:3px 3px;opacity:.5}
+.banner{width:100%;display:block;border-radius:16px;margin-bottom:18px;border:1px solid rgba(244,241,232,.16);
+  box-shadow:0 22px 40px -26px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.25)}
+.intro .h1{font-size:33px;margin-bottom:9px}
+.intro .eyebrow{text-align:center;letter-spacing:.2em;margin:0 0 8px}
+.xmas-tag{display:flex;width:fit-content;align-items:center;gap:8px;margin:0 auto 10px;padding:5px 13px;border-radius:999px;
+  background:rgba(214,40,40,.2);border:1px solid rgba(255,120,110,.45);color:#FFD9D2;
+  font-size:10.5px;font-weight:800;letter-spacing:.18em}
+.btn-main,.btn-go{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.09) 0 6px,rgba(255,255,255,0) 6px 12px)}
+.qcard::before,.rcard::before{content:'';position:absolute;top:0;left:16px;right:16px;height:4px;border-radius:0 0 5px 5px;z-index:3;
+  background:linear-gradient(90deg,#C0392B,#F2B705 22%,#1E7F4A 50%,#F2B705 78%,#C0392B);opacity:.9}
+.rcard{position:relative;overflow:hidden}
+.xmas-lights{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:22px;z-index:4;pointer-events:none}
+.xmas-lights::before{content:'';position:absolute;left:0;right:0;top:2px;height:1.5px;background:rgba(244,241,232,.22)}
+.xmas-lights i{position:absolute;top:4px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;opacity:.3;
+  background:radial-gradient(circle at 36% 32%,#fff 0 24%,currentColor 60%,rgba(0,0,0,.25) 100%);
+  box-shadow:0 0 6px 1px currentColor;animation:bulb 1.8s ease-in-out infinite alternate}
+@keyframes bulb{0%{opacity:.26;box-shadow:0 0 3px 0 currentColor;transform:scale(.92)}100%{opacity:1;box-shadow:0 0 9px 2px currentColor,0 0 20px 5px currentColor;transform:scale(1.08)}}
+.snow{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-8vh;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.8);
+  animation:snowfall linear infinite;will-change:transform}
+@keyframes snowfall{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(var(--drift,0px),118vh,0)}}
+.baubles{position:fixed;left:0;right:0;top:0;z-index:4;pointer-events:none;height:0}
+.baubles i{position:absolute;top:18px;border-radius:50%;transform-origin:top center;animation:sway 4.6s ease-in-out infinite alternate}
+.baubles i::before{content:'';position:absolute;left:50%;top:-16px;width:1.5px;height:16px;background:rgba(244,241,232,.4);transform:translateX(-50%)}
+.baubles i::after{content:'';position:absolute;left:50%;top:-5px;width:7px;height:5px;border-radius:1.5px;background:linear-gradient(#FFE08A,#C99400);transform:translateX(-50%)}
+.baubles i:nth-child(1){left:8px;width:20px;height:20px;background:radial-gradient(circle at 34% 28%,#FFE2DA 0 12%,#D62828 32%,#8E1B1B 100%);box-shadow:0 5px 9px -4px rgba(0,0,0,.6), inset 0 -2px 4px rgba(0,0,0,.3)}
+.baubles i:nth-child(2){left:36px;top:12px;width:12px;height:12px;background:radial-gradient(circle at 34% 28%,#FFF7D6 0 12%,#F2B705 32%,#B98A00 100%);box-shadow:0 4px 7px -4px rgba(0,0,0,.55)}
+.baubles i:nth-child(3){right:8px;width:20px;height:20px;background:radial-gradient(circle at 34% 28%,#FFF7D6 0 12%,#F2B705 32%,#B98A00 100%);box-shadow:0 5px 9px -4px rgba(0,0,0,.6), inset 0 -2px 4px rgba(0,0,0,.3)}
+.baubles i:nth-child(4){right:36px;top:12px;width:12px;height:12px;background:radial-gradient(circle at 34% 28%,#E6FFEC 0 12%,#2E9C57 32%,#125C33 100%);box-shadow:0 4px 7px -4px rgba(0,0,0,.55)}
+@keyframes sway{0%{transform:rotate(-6deg)}100%{transform:rotate(6deg)}}
+.xmas-edge{position:relative;width:100%;height:88px;margin:2px 0 0;z-index:2;pointer-events:none}
+.xmas-edge svg{position:absolute;bottom:0;filter:drop-shadow(0 5px 7px rgba(0,0,0,.42))}
+.xe.tree{left:4px;width:52px;height:72px}
+.xe.snowman{left:48px;width:66px;height:80px}
+.xe.gift{left:106px;width:36px;height:36px}
+.xe.reindeer{right:6px;width:78px;height:78px}
+.xe.cane{right:88px;width:24px;height:46px}
+@media (prefers-reduced-motion: reduce){.snow{display:none}.xmas-lights i{animation:none}.baubles i{animation:none}}
 </style>
 </head>
 <body>
 <div class="bgbase"></div><div class="bgphoto"></div><div class="bgscrim"></div>
+<div class="xmas-lights" aria-hidden="true"></div>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="baubles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <section class="screen on" id="scIntro">
   <div class="intro">
+    <p class="xmas-tag">❄ 聖誕特別場 ❄</p>
+    <img class="banner" src="banner.jpg" alt="劍映梨花">
     <p class="eyebrow">逆水寒・江湖問答</p>
     <h1 class="h1">逆水寒<span>台詞王</span></h1>
-    <p class="lede">每題只有 5 秒，這些台詞你認得幾個 BOSS？<br>每一場的題目、順序、選項都不一樣。</p>
+    <p class="lede">每題只有 7 秒，這些台詞你認得幾個 BOSS？<br>每一場的題目、順序、選項都不一樣。</p>
     <div class="field">
       <label for="nick">你的暱稱</label>
       <input id="nick" maxlength="12" autocomplete="off" enterkeyhint="go">
@@ -166,7 +212,7 @@ button{cursor:pointer}
     <button class="btn-main" id="btnStart">開始挑戰</button>
     <dl class="rules">
       <dt>題數</dt><dd id="ruleCount">每場隨機抽 <b>—</b> 題・四選一</dd>
-      <dt>限時</dt><dd>每題 <b>5 秒</b>，時間到還沒作答就當本題答錯。</dd>
+      <dt>限時</dt><dd>每題 <b>7 秒</b>，時間到還沒作答就當本題答錯。</dd>
       <dt>防作弊</dt><dd>每位玩家從題庫<b>隨機抽題</b>，<b>題目順序</b>與<b>選項順序</b>也都隨機打亂，鄰座看到的題目與答案位置不會一樣。</dd>
       <dt>法器</dt><dd><b>洩漏天機</b> 整場 1 次，按下直接算本題答對；<b>殊途同歸</b> 整場 2 次，把選項篩成一正一誤二選一，每題限用一次。</dd>
       <dt>提示</dt><dd>每題上方都會標示台詞出自哪位 <b>BOSS</b> 與出處副本。</dd>
@@ -184,7 +230,7 @@ button{cursor:pointer}
     <div class="scorechip"><em>答對</em><b id="qScore">0</b></div>
   </div>
   <div class="pbar"><i id="barFill"></i></div>
-  <div class="timer" id="timer"><span class="tlab">限時</span><div class="tbar"><i id="tFill"></i></div><span class="tnum" id="tSec">5</span></div>
+  <div class="timer" id="timer"><span class="tlab">限時</span><div class="tbar"><i id="tFill"></i></div><span class="tnum" id="tSec">7</span></div>
   <div class="qcard">
     <div class="bossrow"><span class="bosstag">BOSS</span><span class="bossname" id="bossName">—</span><span class="dname" id="dName"></span></div>
     <p class="qlabel">請選出正確答案</p>
@@ -214,16 +260,64 @@ button{cursor:pointer}
   <button class="btn-go" id="btnAgain" style="margin-top:16px">再挑戰一次</button>
 </section>
 
+<div class="xmas-edge" aria-hidden="true">
+  <svg class="xe snowman" viewBox="0 0 64 84" fill="none">
+    <ellipse cx="32" cy="62" rx="22" ry="19" fill="#F8FAFC"/>
+    <circle cx="32" cy="36" r="15" fill="#F8FAFC"/>
+    <path d="M19 24h26v4H19z" fill="#1B1F24"/>
+    <path d="M23 8h18l3 16H20z" fill="#1B1F24"/>
+    <path d="M19 24h26v3H19z" fill="#C0392B"/>
+    <path d="M19 47c6 5 20 5 26 0l1 6c-8 5-20 5-28 0z" fill="#D62828"/>
+    <path d="M45 46l6 10-4 3-6-9z" fill="#D62828"/>
+    <circle cx="26.5" cy="35" r="2" fill="#1B1F24"/><circle cx="37.5" cy="35" r="2" fill="#1B1F24"/>
+    <path d="M32 37l11 3.5L32 44z" fill="#F28C28"/>
+    <circle cx="32" cy="60" r="2.2" fill="#1B1F24"/><circle cx="32" cy="68" r="2.2" fill="#1B1F24"/>
+    <path d="M11 52l-9-6M53 52l9-6" stroke="#8B5A2B" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>
+  <svg class="xe gift" viewBox="0 0 60 60" fill="none">
+    <rect x="8" y="24" width="44" height="30" rx="2" fill="#C0392B"/>
+    <rect x="5" y="17" width="50" height="10" rx="2" fill="#D64933"/>
+    <rect x="26" y="17" width="8" height="37" fill="#F2B705"/>
+    <ellipse cx="22" cy="11" rx="9" ry="6" fill="#F2B705"/>
+    <ellipse cx="38" cy="11" rx="9" ry="6" fill="#F2B705"/>
+    <circle cx="30" cy="14" r="4" fill="#D99A00"/>
+  </svg>
+  <svg class="xe reindeer" viewBox="0 0 76 80" fill="none">
+    <path d="M22 30c-4-6-10-8-12-14M22 30c1-6-2-12-1-16M20 26c-6-3-12-2-16-5" stroke="#8B5A2B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M54 30c4-6 10-8 12-14M54 30c-1-6 2-12 1-16M56 26c6-3 12-2 16-5" stroke="#8B5A2B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M18 40c-6-2-10-8-10-14 6 0 11 3 14 8z" fill="#8B5A2B"/>
+    <path d="M58 40c6-2 10-8 10-14-6 0-11 3-14 8z" fill="#8B5A2B"/>
+    <ellipse cx="38" cy="46" rx="20" ry="22" fill="#A9703E"/>
+    <circle cx="30" cy="44" r="3" fill="#1B1F24"/><circle cx="46" cy="44" r="3" fill="#1B1F24"/>
+    <ellipse cx="38" cy="58" rx="11" ry="9" fill="#C98A55"/>
+    <circle cx="38" cy="55" r="5" fill="#E8452C"/>
+    <circle cx="36" cy="53" r="1.4" fill="#FF9C8C"/>
+  </svg>
+  <svg class="xe tree" viewBox="0 0 56 84" fill="none">
+    <rect x="25" y="68" width="6" height="12" fill="#7A4A22"/>
+    <path d="M28 10l16 20H12z" fill="#2E9C57"/>
+    <path d="M28 24l20 24H8z" fill="#237A45"/>
+    <path d="M28 40l24 30H4z" fill="#1B5E36"/>
+    <polygon points="28,2 30.5,8 37,8.5 32,12.5 33.6,19 28,15.4 22.4,19 24,12.5 19,8.5 25.5,8" fill="#F2B705"/>
+    <circle cx="22" cy="36" r="2.5" fill="#D62828"/><circle cx="36" cy="52" r="2.5" fill="#F2B705"/>
+    <circle cx="22" cy="58" r="2.5" fill="#D62828"/><circle cx="40" cy="62" r="2.2" fill="#7AB8FF"/>
+  </svg>
+  <svg class="xe cane" viewBox="0 0 30 62" fill="none">
+    <path d="M20 58V22a9 9 0 0 0-18 0v4" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round"/>
+    <path d="M20 58V22a9 9 0 0 0-18 0v4" stroke="#D62828" stroke-width="9" stroke-linecap="round" stroke-dasharray="5 7"/>
+  </svg>
+</div>
+
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.3.0</button>
+<button class="verchip" id="verChip">v1.4.0</button>
 
 <script src="questions.js"></script>
 <script>
-window.APP_VERSION = '1.3.0';
+window.APP_VERSION = '1.4.0';
 const NICK_KEY = 'nshQuote.nick.v1';
 const ROUND_SIZE = 20;
 const TOOLS_LEFT = { leak: 1, narrow: 2 };
-const TIME_LIMIT = Number(window.NSH_TIME_LIMIT) > 0 ? Number(window.NSH_TIME_LIMIT) : 5;   // 每題限時（秒）
+const TIME_LIMIT = Number(window.NSH_TIME_LIMIT) > 0 ? Number(window.NSH_TIME_LIMIT) : 7;   // 每題限時（秒）
 let timerH = null, timerTick = null, tEnd = 0;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -443,7 +537,38 @@ function paintBank() {
   $('#verChip').textContent = 'v' + window.APP_VERSION;
   updateTools();
 }
+/* ---------- 聖誕：燈串（每顆獨立閃爍，同賓果版） ---------- */
+function makeLights(){
+  const box = $('.xmas-lights');
+  if (!box) return;
+  const colors = ['#FFC93C', '#FF5A4A', '#63D98A', '#7AB8FF'];
+  const n = 28, out = [];
+  for (let i = 0; i < n; i++) {
+    out.push(`<i style="left:${((i + 0.5) / n * 100).toFixed(2)}%;color:${colors[i % colors.length]};` +
+      `animation-duration:${(1.2 + Math.random() * 1.4).toFixed(2)}s;animation-delay:-${(Math.random() * 2.4).toFixed(2)}s"></i>`);
+  }
+  box.innerHTML = out.join('');
+}
+
+/* ---------- 聖誕：飄雪 ---------- */
+function makeSnow(){
+  const box = $('#snow');
+  if (!box) return;
+  const N = 26, out = [];
+  for (let i = 0; i < N; i++) {
+    const size = (1.8 + Math.random() * 3).toFixed(1);
+    out.push(`<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${size}px;height:${size}px;` +
+      `opacity:${(0.3 + Math.random() * 0.45).toFixed(2)};` +
+      `animation-duration:${(9 + Math.random() * 9).toFixed(1)}s;` +
+      `animation-delay:-${(Math.random() * 18).toFixed(1)}s;` +
+      `--drift:${(Math.random() * 60 - 30).toFixed(0)}px"></i>`);
+  }
+  box.innerHTML = out.join('');
+}
+
 function boot() {
+  makeLights();
+  makeSnow();
   paintBank();
   let last = '';
   try { last = localStorage.getItem(NICK_KEY) || ''; } catch (e) {}
